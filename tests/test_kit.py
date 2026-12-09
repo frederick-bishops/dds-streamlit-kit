@@ -75,3 +75,45 @@ def test_check_multiple_app_copies(tmp_path):
     assert check([first, second]) == [second]
     (first / "dds_kit/SHA256").write_text("wrong version")
     assert check([first, second]) == [first, second]
+
+
+NAV_APP = '''
+import streamlit as st
+from dds_kit import journey_nav, journey_next
+step = journey_nav(default=2)
+st.write(f"stage={step}")
+journey_next()
+'''
+
+
+def _stage(at):
+    return next(md.value for md in at.markdown if md.value.startswith("stage="))
+
+
+def test_step_bar_navigates_and_returns_the_chosen_stage():
+    at = AppTest.from_string(NAV_APP).run()
+    assert not at.exception and _stage(at) == "stage=2"
+    bar = at.get("button_group")[0]
+    assert bar.options == ["1 · Choose", "2 · Understand", "3 · Try", "4 · Compare"]
+    bar.set_value(4).run()
+    assert _stage(at) == "stage=4"
+    assert not [b for b in at.button if b.label.startswith("Next")]
+
+
+def test_clicking_the_current_stage_keeps_it():
+    at = AppTest.from_string(NAV_APP).run()
+    at.get("button_group")[0].set_value(None).run()
+    assert not at.exception and _stage(at) == "stage=2"
+
+
+def test_next_button_moves_one_stage_on():
+    at = AppTest.from_string(NAV_APP).run()
+    next_button = next(b for b in at.button if b.label == "Next: Try")
+    next_button.click().run()
+    assert _stage(at) == "stage=3"
+    assert at.get("button_group")[0].value == 3
+
+
+def test_display_only_journey_still_works():
+    at = AppTest.from_string("from dds_kit import journey\njourney(2)").run()
+    assert not at.exception and 'aria-current="step"' in at.markdown[0].value

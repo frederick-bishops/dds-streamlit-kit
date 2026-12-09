@@ -7,7 +7,7 @@ import streamlit as st
 
 from .charts import flow_sankey, recovery_chart, tornado, two_sided_bar
 
-__all__ = ["setup_page", "hero", "journey", "tiles", "switches", "confidence", "note",
+__all__ = ["setup_page", "hero", "journey", "journey_nav", "journey_next", "go_to", "tiles", "switches", "confidence", "note",
            "source", "tour", "recovery_chart", "two_sided_bar", "flow_sankey", "tornado"]
 
 STEPS = ("Choose", "Understand", "Try", "Compare")
@@ -38,7 +38,7 @@ def hero(title, question):
 
 
 def journey(step, labels=STEPS):
-    """Display the current stage. Use app navigation or scenario state to choose the stage."""
+    """Display the current stage only. Use journey_nav for a step bar the user can click."""
     if not 1 <= step <= len(labels):
         raise ValueError("step must refer to a stage, starting at 1")
     items = []
@@ -48,6 +48,57 @@ def journey(step, labels=STEPS):
         items.append(f'<li class="{state}"{current}><b>{index}</b>{_e(label)}</li>')
     _html('<ol class="dds-journey" aria-label="Scenario stages">' + "".join(items) + '</ol>')
 
+
+
+def _step_options(labels):
+    return list(range(1, len(labels) + 1))
+
+
+def go_to(step, key="journey"):
+    """Callback: move the clickable step bar to a stage (1-based), e.g. from a Next button."""
+    st.session_state[key] = step
+    st.session_state[key + "_last"] = step
+
+
+def journey_nav(labels=STEPS, key="journey", default=1):
+    """Show the stages as a clickable step bar and return the chosen stage (1-based).
+
+    The choice is kept in st.session_state[key], so other controls keep their values when the
+    user moves between stages. Render only the chosen stage's content, e.g. ``if step == 2: ...``.
+    """
+    options = _step_options(labels)
+    if not 1 <= default <= len(labels):
+        raise ValueError("default must refer to a stage, starting at 1")
+    last = key + "_last"
+    if st.session_state.get(key) not in options:
+        st.session_state[key] = st.session_state.get(last, default)
+    st.session_state.setdefault(last, st.session_state[key])
+
+    def keep_a_stage():
+        # Clicking the chosen stage again would clear it; stay where the user was instead.
+        if st.session_state.get(key) in options:
+            st.session_state[last] = st.session_state[key]
+        else:
+            st.session_state[key] = st.session_state[last]
+
+    def name(index):
+        return f"{index} · {labels[index - 1]}"
+
+    if hasattr(st, "segmented_control"):
+        st.segmented_control("Stage", options, format_func=name, key=key,
+                             on_change=keep_a_stage, label_visibility="collapsed")
+    else:
+        st.radio("Stage", options, format_func=name, key=key, horizontal=True,
+                 on_change=keep_a_stage, label_visibility="collapsed")
+    return st.session_state[key]
+
+
+def journey_next(labels=STEPS, key="journey"):
+    """A "Next: <stage>" button that moves the step bar on. Shows nothing on the last stage."""
+    step = st.session_state.get(key, 1)
+    if step in _step_options(labels) and step < len(labels):
+        st.button(f"Next: {labels[step]}", key=key + "_next_button",
+                  on_click=go_to, args=(step + 1, key))
 
 def tiles(items):
     """Show one value per card. An explicit evidence status is required for each value."""
