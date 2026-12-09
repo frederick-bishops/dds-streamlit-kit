@@ -62,3 +62,16 @@ def test_tile_uses_stylesheet_classes_for_streamlit_sanitizers():
     assert 'class="dds-tile dds-kind-loss"' in markup
     assert 'class="dds-status dds-tag-scenario"' in markup
     assert "style=" not in markup
+
+
+def test_check_multiple_app_copies(tmp_path):
+    from check_copies import MASTER, check
+
+    first, second = tmp_path / "first", tmp_path / "second"
+    for app in (first, second):
+        shutil.copytree(MASTER, app / "dds_kit")
+    assert check([first, second]) == []
+    (second / "dds_kit/style.css").write_text("different")
+    assert check([first, second]) == [second]
+    (first / "dds_kit/SHA256").write_text("wrong version")
+    assert check([first, second]) == [first, second]

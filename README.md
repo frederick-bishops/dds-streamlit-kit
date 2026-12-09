@@ -37,3 +37,5 @@ python dds_kit/verify.py EXPECTED_DIGEST
 ```
 
 The expected digest is in `dds_kit/SHA256` on that master revision. The check covers file paths and file contents. Omitting the argument checks against the copy’s included manifest. Keep the canonical digest or commit in the consuming app’s own tests so an accidental edit to both files cannot hide drift.
+
+To check several app repositories together, run `python check_copies.py /path/to/first-app /path/to/second-app` from the master repository. This needs only Python and fails if any copy or its version digest differs.
