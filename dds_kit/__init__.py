@@ -13,8 +13,7 @@ __all__ = ["setup_page", "hero", "journey", "tiles", "switches", "confidence", "
 STEPS = ("Choose", "Understand", "Try", "Compare")
 STATUS = {"Observed": "gain", "Estimate": "scenario", "Assumption": "assumption",
           "Proxy": "assumption", "Not reported": "unknown"}
-COLORS = {"loss": "#c34573", "gain": "#12ab98", "scenario": "#628dde",
-          "assumption": "#d29b39", "unknown": "#8796a1"}
+KINDS = frozenset({"loss", "gain", "scenario", "assumption", "unknown"})
 
 
 def _e(text):
@@ -59,17 +58,18 @@ def tiles(items):
         if status not in STATUS:
             raise ValueError(f"Unknown evidence status: {status!r}")
         kind = "unknown" if status == "Not reported" else item.get("kind", STATUS[status])
-        accent = COLORS[kind]
+        if kind not in KINDS:
+            raise ValueError(f"Unknown tile kind: {kind!r}")
         value_text = "—" if status == "Not reported" else _e(value)
         unit = "" if status == "Not reported" else _e(item.get("unit", ""))
         band = item.get("range_text") if status != "Not reported" else None
         band_html = f'<div class="dds-range">{_e(band)}</div>' if band else ""
         detail = item.get("detail")
         detail_html = f'<p>{_e(detail)}</p>' if detail else ""
-        cards.append(f'<article class="dds-tile" style="--accent:{accent}">'
+        cards.append(f'<article class="dds-tile dds-kind-{kind}">'
                      f'<div class="dds-label">{_e(item["label"])}</div>'
                      f'<strong>{value_text}<small>{unit}</small></strong>{band_html}{detail_html}'
-                     f'<span class="dds-status" style="--tag:{COLORS[STATUS[status]]}">'
+                     f'<span class="dds-status dds-tag-{STATUS[status]}">'
                      f'{status}</span></article>')
     if cards:
         _html('<div class="dds-tiles">' + "".join(cards) + '</div>')

@@ -50,3 +50,15 @@ def test_canonical_copy_and_drift_detection(tmp_path):
     assert digest(destination) == expected
     (destination / "style.css").write_text("different")
     assert digest(destination) != expected
+
+
+def test_tile_uses_stylesheet_classes_for_streamlit_sanitizers():
+    at = AppTest.from_string(
+        'from dds_kit import tiles\n'
+        'tiles([dict(label="Export value", value="$4,778,874,395", kind="loss", status="Estimate")])'
+    ).run()
+    assert not at.exception
+    markup = at.markdown[0].value
+    assert 'class="dds-tile dds-kind-loss"' in markup
+    assert 'class="dds-status dds-tag-scenario"' in markup
+    assert "style=" not in markup
