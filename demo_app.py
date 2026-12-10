@@ -1,7 +1,8 @@
 """Run from the root with streamlit run demo_app.py."""
 import streamlit as st
-from dds_kit import (confidence, flow_sankey, hero, journey, note, recovery_chart, setup_page,
-                     source, switches, tiles, tornado, tour, two_sided_bar)
+from dds_kit import (confidence, flow_sankey, hero, journey_nav, journey_next, note,
+                     recovery_chart, setup_page, source, switches, tiles, tornado, tour,
+                     two_sided_bar)
 
 setup_page("Geoeconomic toolkit gallery")
 with st.sidebar:
@@ -14,7 +15,8 @@ with st.sidebar:
     with st.expander("More options"):
         months = st.slider("Time horizon (months)", 12, 36, 24)
 hero("Geoeconomic toolkit gallery", "What would a full stop in this trade cost each side, and how fast could they replace it?")
-journey(3)
+step = journey_nav(default=3)
+st.caption(f"Stage {step} of 4. The gallery shows every component on every stage.")
 st.caption("YEAR ONE")
 half_time = {"Slow": 10, "Typical": 7, "Fast": 5}[speed] - int("Allies" in layers)
 baseline = (2 if good == "Wine" else 4) * (1 if relationship == "China → Australia" else .65)
@@ -74,3 +76,4 @@ tour([("Choose a relationship", "Pick who is pressuring whom and which good is a
       ("Understand the exposure", "Read the first-year totals and their evidence labels."),
       ("Try a change", "Move the blocked share or the replacement speed."),
       ("Compare the costs", "Use the three chart tabs to see recovery, costs and destinations.")])
+journey_next()
