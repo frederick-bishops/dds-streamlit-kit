@@ -58,6 +58,7 @@ def go_to(step, key="journey"):
     """Callback: move the clickable step bar to a stage (1-based), e.g. from a Next button."""
     st.session_state[key] = step
     st.session_state[key + "_last"] = step
+    st.session_state[key + "_scroll_to_top"] = True
 
 
 def journey_nav(labels=STEPS, key="journey", default=1):
@@ -90,6 +91,23 @@ def journey_nav(labels=STEPS, key="journey", default=1):
     else:
         st.radio("Stage", options, format_func=name, key=key, horizontal=True,
                  on_change=keep_a_stage, label_visibility="collapsed")
+    if st.session_state.pop(key + "_scroll_to_top", False):
+        # A different stage marker lets consecutive Next clicks run the command again.
+        # Hide the entire Streamlit element so that it adds no vertical layout gap.
+        stage = options.index(st.session_state[key]) + 1
+        st.html(f"""
+            <style>
+            [data-testid="stElementContainer"]:has([data-dds-scroll]) {{display:none}}
+            </style>
+            <span hidden data-dds-scroll="{stage}"></span>
+            <script>
+            requestAnimationFrame(() => {{
+                const main = document.querySelector('[data-testid="stMain"]');
+                if (main) main.scrollTo({{top: 0, behavior: "instant"}});
+                window.scrollTo({{top: 0, behavior: "instant"}});
+            }});
+            </script>
+        """, unsafe_allow_javascript=True)
     return st.session_state[key]
 
 

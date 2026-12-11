@@ -117,3 +117,38 @@ def test_next_button_moves_one_stage_on():
 def test_display_only_journey_still_works():
     at = AppTest.from_string("from dds_kit import journey\njourney(2)").run()
     assert not at.exception and 'aria-current="step"' in at.markdown[0].value
+
+
+def test_next_requests_scroll_once_and_direct_bar_selection_does_not():
+    app = NAV_APP.replace(
+        "step = journey_nav(default=2)",
+        """st.write(f"pending={st.session_state.get('journey_scroll_to_top', False)}")
+step = journey_nav(default=2)""",
+    )
+    at = AppTest.from_string(app).run()
+    assert not at.get("html")
+    at.button(key="journey_next_button").click().run()
+    assert _stage(at) == "stage=3"
+    assert "pending=True" in [md.value for md in at.markdown]
+    assert "journey_scroll_to_top" not in at.session_state
+    assert len(at.get("html")) == 1
+    at.run()
+    assert not at.get("html")
+    at.get("button_group")[0].set_value(1).run()
+    assert _stage(at) == "stage=1" and not at.get("html")
+
+
+@pytest.mark.parametrize("extreme", [False, True])
+def test_gallery_direct_entry_at_each_stage(extreme):
+    at = AppTest.from_file(str(ROOT / "demo_app.py")).run(timeout=30)
+    if extreme:
+        at.selectbox[0].select_index(1)
+        at.selectbox[1].select_index(1)
+        at.slider[0].set_value(100)
+        at.select_slider[0].set_value("Fast")
+        at.slider[1].set_value(36)
+        next(w for w in at.get("button_group") if w.key == "layers").set_value(["Allies", "Hit back", "Ranges"])
+    for idx in (4, 2, 1, 3):
+        next(w for w in at.get("button_group") if w.key == "journey").set_value(idx).run()
+        assert not at.exception
+        assert any(c.value.startswith(f"Stage {idx} of 4.") for c in at.caption)

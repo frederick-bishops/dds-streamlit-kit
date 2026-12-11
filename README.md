@@ -31,7 +31,7 @@ elif step == 2:
 journey_next()
 ```
 
-To jump to a stage from another button, pass the `go_to` callback: `st.button("See the replay", on_click=go_to, args=(4,))`. Clicking the current stage again keeps it. The step bar needs Streamlit 1.60 or later for AppTest to drive it (earlier AppTest versions cannot set a single-choice segmented control; the bar itself works in the browser from 1.41).
+To jump to a stage from another button, pass the `go_to` callback: `st.button("See the replay", on_click=go_to, args=(4,))`. Next and programmatic jumps using `go_to` return the main page to the top of the selected stage. Choosing a stage directly in the bar preserves the scroll position. Clicking the current stage again keeps it. The gallery pins Streamlit 1.68.0.
 
 ## Use the other components
 
@@ -41,12 +41,20 @@ The app chooses the active journey step. Tile status must be Observed, Estimate,
 
 ## Run the gallery and tests
 
-With Python 3.10 or later:
+With Python 3.11, 3.12 or 3.13:
 
 ```sh
 python -m pip install -r requirements.txt pytest
 streamlit run demo_app.py
 python -m pytest -q
+```
+
+To run the browser scroll check, start the gallery, install Playwright in the test environment and run:
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python tests/check_scroll_browser.py http://localhost:8501 --screenshots /tmp/kit-gallery
 ```
 
 ## Verify an app’s copy

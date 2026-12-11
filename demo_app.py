@@ -45,15 +45,15 @@ bands = [sorted(replaced(m, h) for h in draws) for m in time]
 low = [s[19] for s in bands] if "Ranges" in layers and blocked else None
 high = [s[179] for s in bands] if low is not None else None
 with tabs[0]:
-    st.plotly_chart(recovery_chart(time, trajectory, low, high), use_container_width=True, theme=None)
+    st.plotly_chart(recovery_chart(time, trajectory, low, high), width="stretch", theme=None)
 with tabs[1]:
     st.plotly_chart(two_sided_bar(["Year one"], [loss], [cost], unit="Illustrative USD billions"),
-                    use_container_width=True, theme=None)
+                    width="stretch", theme=None)
 with tabs[2]:
     new_sales = blocked_value - loss
     st.plotly_chart(flow_sankey(["Initial sales", "Original buyer", "Redirected", "Lost"],
                                 [0, 0, 0], [1, 2, 3], [baseline-blocked_value, new_sales, loss],
-                                unit="$bn"), use_container_width=True, theme=None)
+                                unit="$bn"), width="stretch", theme=None)
 source("Illustrative gallery scenario. No observed trade data.")
 st.caption("HOW SURE WE ARE")
 left, right = st.columns(2)
@@ -67,7 +67,7 @@ with right:
                             [annual_loss(.5*half_time, blocked_value)-loss, -.5*loss],
                             [annual_loss(2*half_time, blocked_value)-loss, loss],
                             names=("Halved", "Doubled"), unit="Change in first-year loss ($bn)"),
-                    use_container_width=True, theme=None)
+                    width="stretch", theme=None)
 with st.expander("Assumptions and evidence"):
     st.write("Annual trade starts at an illustrative value of $2bn for wine or $4bn for machinery. "
              "The alternative relationship uses 65% of those amounts. Lost sales move to other buyers "
