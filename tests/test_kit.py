@@ -152,3 +152,9 @@ def test_gallery_direct_entry_at_each_stage(extreme):
         next(w for w in at.get("button_group") if w.key == "journey").set_value(idx).run()
         assert not at.exception
         assert any(c.value.startswith(f"Stage {idx} of 4.") for c in at.caption)
+
+
+def test_gallery_describes_the_numbers_as_assumptions():
+    at = AppTest.from_file(str(ROOT / "demo_app.py")).run()
+    assert not at.exception
+    assert any("Gallery values are assumptions, not recorded trade." in m.value for m in at.markdown)

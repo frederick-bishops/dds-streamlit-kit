@@ -1,6 +1,6 @@
 """Run from the root with streamlit run demo_app.py."""
 import streamlit as st
-from dds_kit import (confidence, flow_sankey, hero, journey_nav, journey_next, note,
+from dds_kit import (confidence, flow_sankey, hero, journey_nav, journey_next,
                      recovery_chart, setup_page, source, switches, tiles, tornado, tour,
                      two_sided_bar)
 
@@ -35,11 +35,10 @@ tiles([dict(label="Target’s loss", value=f"{loss:.2f}", unit="$bn", kind="loss
             status="Assumption", detail="Time to redirect half the blocked sales."),
        dict(label="Leverage left after use", value=f"{remaining:.0%}", kind="assumption", status="Estimate",
             detail="Share of original leverage after one year.")])
-note("All values are illustrative. Adjust the scenario to try the components.", "Gallery.")
 tabs = st.tabs(["Recovery", "Who pays", "Where it goes"])
 time = list(range(months + 1))
 trajectory = [replaced(m, half_time) if blocked else None for m in time]
-# A deterministic illustrative distribution over assumed replacement times.
+# A deterministic distribution over assumed replacement times.
 draws = [half_time * (.5 + i / 199) for i in range(200)]
 bands = [sorted(replaced(m, h) for h in draws) for m in time]
 low = [s[19] for s in bands] if "Ranges" in layers and blocked else None
@@ -47,19 +46,19 @@ high = [s[179] for s in bands] if low is not None else None
 with tabs[0]:
     st.plotly_chart(recovery_chart(time, trajectory, low, high), width="stretch", theme=None)
 with tabs[1]:
-    st.plotly_chart(two_sided_bar(["Year one"], [loss], [cost], unit="Illustrative USD billions"),
+    st.plotly_chart(two_sided_bar(["Year one"], [loss], [cost], unit="USD billions"),
                     width="stretch", theme=None)
 with tabs[2]:
     new_sales = blocked_value - loss
     st.plotly_chart(flow_sankey(["Initial sales", "Original buyer", "Redirected", "Lost"],
                                 [0, 0, 0], [1, 2, 3], [baseline-blocked_value, new_sales, loss],
                                 unit="$bn"), width="stretch", theme=None)
-source("Illustrative gallery scenario. No observed trade data.")
+source("Gallery values are assumptions, not recorded trade.")
 st.caption("HOW SURE WE ARE")
 left, right = st.columns(2)
 with left:
     confidence("Low", ["The trade values and replacement times are assumed.",
-                       "The range varies replacement time across 200 illustrative cases."])
+                       "The range varies replacement time across 200 replacement-time draws."])
 with right:
     def annual_loss(half, sales):
         return sales * (1 - sum(replaced(m, half) for m in range(1, 13)) / 12)
@@ -69,7 +68,7 @@ with right:
                             names=("Halved", "Doubled"), unit="Change in first-year loss ($bn)"),
                     width="stretch", theme=None)
 with st.expander("Assumptions and evidence"):
-    st.write("Annual trade starts at an illustrative value of $2bn for wine or $4bn for machinery. "
+    st.write("Annual trade is assumed to start at $2bn for wine or $4bn for machinery. "
              "The alternative relationship uses 65% of those amounts. Lost sales move to other buyers "
              "at a constant monthly rate until replacement capacity fills.")
 tour([("Choose a relationship", "Pick who is pressuring whom and which good is affected."),
