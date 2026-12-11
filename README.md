@@ -39,14 +39,21 @@ The app chooses the active journey step. Tile status must be Observed, Estimate,
 
 `switches` returns the selected labels. `note`, `confidence`, `source` and `tour` present supporting evidence and help. The four chart functions return Plotly figures; pass `theme=None` to `st.plotly_chart` to keep the shared palette. Supply data, uncertainty ranges, sources and confidence reasons from the app’s own model. See `demo_app.py` for all component calls.
 
-## Run the gallery and tests
+## Run the gallery
 
-With Python 3.11, 3.12 or 3.13:
+Tested on Python 3.11 to 3.14.
+
+```sh
+python -m pip install -r requirements.txt
+streamlit run demo_app.py
+```
+
+## Run the checks
 
 ```sh
 python -m pip install -r requirements.txt pytest
-streamlit run demo_app.py
 python -m pytest -q
+python dds_kit/verify.py
 ```
 
 To run the browser scroll check, start the gallery, install Playwright in the test environment and run:
